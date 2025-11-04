@@ -16,17 +16,17 @@ public class Main {
         BufferedReader in1 = new BufferedReader(new InputStreamReader(s1.getInputStream()));
         PrintWriter out1 = new PrintWriter(s1.getOutputStream(), true);
 
-        out1.println("wait");
+        out1.println("WAIT");
 
         Socket s2 = ss.accept();
         BufferedReader in2 = new BufferedReader(new InputStreamReader(s2.getInputStream()));
         PrintWriter out2 = new PrintWriter(s2.getOutputStream(), true);
 
-        out2.println("ready");
-        out1.println("ready");
+        out2.println("READY");
+        out1.println("READY");
 
         String result = "";
-        String mossaS;
+        String mossaS = "x";
         int mossa = 0;
         int arr[] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
         String statoPartita = "OK";
@@ -36,6 +36,7 @@ public class Main {
         
         do{
             if(statoPartita.equals("W") || statoPartita.equals("P")){
+                disconnesione(out1, out2);
                 s1.close();
                 s2.close();
             }
@@ -44,8 +45,18 @@ public class Main {
                 statoPartita = "OK";
             }
 
+            try{
             mossaS = (turno == 1) ? in1.readLine() : in2.readLine();
-            
+            }
+            catch(IOException e){
+                if(turno==1){
+                    disconnesione(out1, out2);
+                    s2.close();
+                }else{
+                    disconnesione(out1, out2);
+                    s1.close();
+                }
+            }
 
             //errore messaggio sbagliato
             try{
@@ -69,8 +80,9 @@ public class Main {
             //controllo se la partita è finita
             if(statoPartita.equals("OK")){
                 if(isWin(arr, turno)){
-                    statoPartita = "w";
+                    statoPartita = "W";
                 }else if(isP(arr)){
+
                     statoPartita = "P";
                 }
             }
@@ -86,7 +98,7 @@ public class Main {
             if(!statoPartita.equals("KO")){
                 for(int i = 0; i < 9; i++){
                     result += arr[i];
-                    result += ", ";
+                    result += ",";
                 }
                 if(statoPartita.equals("W")){
                     result += "L";
@@ -149,5 +161,10 @@ public class Main {
             }
         }
         return true;
+    }
+
+    public static void disconnesione(PrintWriter out1, PrintWriter out2){
+        out1.println("DISCONNESSO");
+        out2.println("DISCONNESSO");
     }
 }
