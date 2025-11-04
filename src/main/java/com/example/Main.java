@@ -25,13 +25,87 @@ public class Main {
         out2.println("ready");
         out1.println("ready");
 
-        String str;
-        String arr[];
-        String[][] matrice;
+        String result = "";
+        String mossaS;
+        int mossa = 0;
+        int arr[] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+        String statoPartita = "OK";
+        int turno = 1;
+        
 
+        
         do{
-            str = in1.readLine();
-            arr = str.split(",");
+            if(statoPartita.equals("W") || statoPartita.equals("P")){
+                s1.close();
+                s2.close();
+            }
+
+            if(statoPartita.equals("KO")){
+                statoPartita = "OK";
+            }
+
+            mossaS = (turno == 1) ? in1.readLine() : in2.readLine();
+            
+
+            //errore messaggio sbagliato
+            try{
+                mossa = Integer.parseInt(mossaS);
+            }
+            catch (NumberFormatException ex){
+                statoPartita = "KO";
+            }
+
+            if(mossa > 8 || mossa < 0){
+                statoPartita = "KO";
+            }
+            
+            //errore casella occupata
+            if(statoPartita.equals("OK") && arr[mossa] == 0){
+                arr[mossa] = turno;
+            }else{
+                statoPartita = "KO";
+            }
+
+            //controllo se la partita è finita
+            if(statoPartita.equals("OK")){
+                if(isWin(arr, turno)){
+                    statoPartita = "w";
+                }else if(isP(arr)){
+                    statoPartita = "P";
+                }
+            }
+
+            //invio risposta al giocatore
+            if(turno == 2){
+                out2.println(statoPartita);
+            }else{
+                out1.println(statoPartita);
+            }
+
+            //invio griglia all'avversario
+            if(!statoPartita.equals("KO")){
+                for(int i = 0; i < 9; i++){
+                    result += arr[i];
+                    result += ", ";
+                }
+                if(statoPartita.equals("W")){
+                    result += "L";
+                }else{
+                    result += statoPartita;
+                }
+
+                if(turno == 2){
+                    out1.println(result);
+                    
+                    turno = 1;
+                }else{
+                    out2.println(result);
+                    turno = 2;
+                }
+                result = "";
+                
+            }
+            
 
         }while(true);
 
@@ -41,4 +115,39 @@ public class Main {
 
     }
 
+
+    public static boolean isWin(int arr[], int turno){
+        if(arr[0] == turno && arr[1] == turno && arr[2] == turno){
+            return true;
+        } else if(arr[3] == turno && arr[4] == turno && arr[5] == turno){
+            return true;
+        }
+        else if(arr[6] == turno && arr[7] == turno && arr[8] == turno){
+            return true;
+        }
+        else if(arr[0] == turno && arr[3] == turno && arr[6] == turno){
+            return true;
+        }
+        else if(arr[1] == turno && arr[4] == turno && arr[7] == turno){
+            return true;
+        }
+        else if(arr[2] == turno && arr[5] == turno && arr[8] == turno){
+            return true;
+        }
+        else if(arr[0] == turno && arr[4] == turno && arr[8] == turno){
+            return true;
+        } else if(arr[2] == turno && arr[4] == turno && arr[6] == turno){
+            return true;
+        }
+        return false;
+    }
+
+    public static boolean isP(int arr[]){
+        for(int i = 0; i<9; i++){
+            if(arr[i] == 0){
+                return false;
+            }
+        }
+        return true;
+    }
 }
